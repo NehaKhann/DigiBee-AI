@@ -6,9 +6,22 @@ from http.client import HTTPConnection
 import openpyxl
 import business_files as files
 import email_review as mail
-import storage,recipient,presentation,providers,site_match,workflow_bridge as bridge,firecrawl_client as fc
+import storage,recipient,presentation,providers,site_match,workflow_bridge as bridge,firecrawl_client as fc,maintenance
 
 class Release(unittest.TestCase):
+    def test_delete_campaign_backup_and_isolation(self):
+        with tempfile.TemporaryDirectory() as folder:
+            db=storage.connect(folder+"/campaign.db")
+            rid=storage.start(db,dict(company="Test"))
+            storage.save(db,rid,dict(name="Test Store",source="https://example.org",score=None))
+            storage.record(db,rid,"Test log","Saved")
+            with self.assertRaises(ValueError):
+                maintenance.delete_campaign(db,rid,"wrong")
+            backup=maintenance.delete_campaign(db,rid,"DELETE CAMPAIGN "+str(rid))
+            self.assertTrue(backup.is_file())
+            self.assertFalse(db.execute("SELECT 1 FROM runs WHERE id=?",(rid,)).fetchone())
+            db.close()
+
     def test_n8n_workflows_are_inactive_and_credentialed(self):
         for path in sorted(Path("workflows").glob("*.json")):
             workflow=json.loads(path.read_text())
@@ -107,7 +120,7 @@ class Release(unittest.TestCase):
 
     def test_workflows(self):
         paths=list(Path("workflows").glob("*.json"))
-        self.assertEqual(len(paths),11)
+        self.assertEqual(len(paths),12)
         for path in paths:
             job=json.loads(path.read_text(encoding="utf8"))
             self.assertFalse(job["active"])

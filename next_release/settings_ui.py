@@ -165,7 +165,7 @@ def cards(db,name):
                     if provider=="n8n":
                         st.caption("Live automation editor · local loopback")
                         st.link_button("Open n8n workflows", "http://127.0.0.1:5678", width="stretch")
-                        st.caption("11 workflow previews imported · send stages remain disabled")
+                        st.caption("12 workflows imported · master review + send stages disabled")
                     else:
                         st.caption({"Email provider":"Offline email tests available"}.get(provider,"Planned · unavailable"))
                     continue

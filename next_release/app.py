@@ -10,6 +10,7 @@ import review
 import composer
 from pathlib import Path
 import os
+import sqlite3
 from html import escape
 
 import pycountry
@@ -104,6 +105,8 @@ with st.container(key="navigation_scroll"):
     if s.pop("scroll_top",False):
         widgets.reset_scroll()
 st.title("Campaigns & Leads" if s.page in views else s.page,anchor=False)
+if s.get("delete_done"):
+    st.success("Campaign deleted. Backup created · "+s.pop("delete_done"))
 if s.page in views:
     for col,(dest,title) in zip(st.columns(3),views.items()):
         with col:
@@ -353,6 +356,20 @@ def campaigns():
     r=runs[rid]
     c=r["config"]
     st.caption(f"{c['company']} · {c['service']} · {c.get('channel','Email')} · {c['provider']} · {activity.local_time(r)}")
+    with st.expander("Delete campaign",key=f"delete_campaign_{rid}"):
+        st.warning("This permanently removes this campaign, its leads, drafts, research history and local workflow records. A private backup is created first.")
+        if st.checkbox("I understand this campaign will be deleted",key=f"delete_arm_{rid}"):
+            phrase=st.text_input("Type DELETE CAMPAIGN "+str(rid),key=f"delete_phrase_{rid}")
+            if st.button("Delete campaign",disabled=phrase!="DELETE CAMPAIGN "+str(rid),type="primary",key=f"delete_submit_{rid}"):
+                try:
+                    path=maintenance.delete_campaign(db,rid,phrase)
+                    s.pop("history",None)
+                    s.pop("last_history",None)
+                    s.pop("selection",None)
+                    s.delete_done=path.name
+                    st.rerun()
+                except (ValueError,sqlite3.Error,OSError):
+                    st.error("Campaign was not deleted. Check the confirmation and campaign state.")
     if s.pop("just_finished",None)==rid and r["status"]=="Saved":
         st.progress(100,text="Research finished")
     if simulated and c.get("qa_scenario"):

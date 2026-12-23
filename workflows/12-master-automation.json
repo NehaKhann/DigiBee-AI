@@ -1,0 +1,101 @@
+{
+  "name": "DigiBee 12 · Master automation review",
+  "active": false,
+  "nodes": [
+    {
+      "id": "bee12-0",
+      "name": "Automation overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-100, -240],
+      "parameters": {
+        "content": "## DigiBee master automation review\nManual execution sends one read-only campaign preview to the local DigiBee bridge.\n\nNo discovery, delivery, scheduling or external provider action is started.",
+        "width": 900,
+        "height": 170,
+        "color": 4
+      }
+    },
+    {
+      "id": "bee12-1",
+      "name": "Manual campaign review",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [0, 80],
+      "parameters": {}
+    },
+    {
+      "id": "bee12-2",
+      "name": "Campaign review input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [220, 80],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"request_id\": \"master-review-change-me\",\n  \"stage\": \"campaign\",\n  \"campaign_id\": 11\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "bee12-3",
+      "name": "DigiBee live bridge preview",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 80],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8512/v1/preview",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {"timeout": 10000}
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "2vCA2B01ndjLZ1Xs",
+          "name": "DigiBee local bridge"
+        }
+      }
+    },
+    {
+      "id": "bee12-4",
+      "name": "Review bridge result",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [790, 80],
+      "parameters": {}
+    },
+    {
+      "id": "bee12-5",
+      "name": "Scheduled automation disabled",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 310],
+      "parameters": {
+        "rule": {"interval": [{"field": "days", "daysInterval": 1, "triggerAtHour": 9}]}
+      },
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Manual campaign review": {
+      "main": [[{"node": "Campaign review input", "type": "main", "index": 0}]]
+    },
+    "Campaign review input": {
+      "main": [[{"node": "DigiBee live bridge preview", "type": "main", "index": 0}]]
+    },
+    "DigiBee live bridge preview": {
+      "main": [[{"node": "Review bridge result", "type": "main", "index": 0}]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  }
+}

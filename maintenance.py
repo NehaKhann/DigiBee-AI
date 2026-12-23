@@ -59,6 +59,32 @@ def exclusive():
         LOCK.release()
 
 
+def delete_campaign(db,run,phrase):
+    confirmation=f"DELETE CAMPAIGN {run}"
+    if phrase!=confirmation:
+        raise ValueError("Type the campaign confirmation exactly.")
+    if not db.execute("SELECT 1 FROM runs WHERE id=?",(run,)).fetchone():
+        raise ValueError("Campaign no longer exists.")
+    with exclusive(), db:
+        db.execute("BEGIN IMMEDIATE")
+        path=backup(db)
+        tickets=[row[0] for row in db.execute("SELECT ticket FROM workflow_requests WHERE run=?",(run,))]
+        if tickets:
+            placeholders=",".join("?" for _ in tickets)
+            db.execute("DELETE FROM workflow_state WHERE ticket IN ("+placeholders+")",tickets)
+        db.execute("DELETE FROM workflow_requests WHERE run=?",(run,))
+        db.execute("DELETE FROM campaign_receipts WHERE run=?",(run,))
+        db.execute("DELETE FROM draft_edits WHERE run=?",(run,))
+        db.execute("DELETE FROM research_history WHERE run=?",(run,))
+        db.execute("DELETE FROM mail_reviews WHERE run=?",(run,))
+        db.execute("DELETE FROM mail_outbox WHERE run=?",(run,))
+        db.execute("DELETE FROM leads WHERE run=?",(run,))
+        db.execute("DELETE FROM runs WHERE id=?",(run,))
+        if db.execute("PRAGMA foreign_key_check").fetchone():
+            raise ValueError("Campaign deletion failed integrity checks.")
+        return path
+
+
 def reset(db,phrase,expected):
     if phrase!=CONFIRM:
         raise ValueError("Type the confirmation exactly.")

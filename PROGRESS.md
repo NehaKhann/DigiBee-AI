@@ -220,6 +220,16 @@ Remaining work is recorded in `CONTINUATION.md`. QA URL: http://127.0.0.1:8505. 
 - Live and QA applications were restarted and both return HTTP 200.
 - Live and QA browser smoke checks remain healthy.
 
+## 24 December 2026 — Campaign deletion and master n8n flow
+
+- Added guarded campaign deletion in Campaigns & Leads.
+- Deletion creates a private SQLite backup, confirms by exact campaign ID phrase, and removes campaign records, leads, drafts and workflow requests.
+- Live browser verification found the Delete campaign control with no Streamlit exception.
+- Created `DigiBee 12 · Master automation review` as a genuine inactive n8n workflow.
+- The master workflow has a manual trigger, campaign input, authenticated bridge HTTP preview, and result review node.
+- The schedule node is disabled and no provider or delivery action is executed.
+- n8n now shows exactly 12 workflows after duplicate master cleanup.
+
 ## 24 December 2026 — Live website review and final mobile fixes
 
 - Reviewed every live navigation page at a 390px viewport and 1440px dashboard width.
