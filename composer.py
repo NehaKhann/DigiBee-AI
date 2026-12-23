@@ -68,7 +68,13 @@ def compose(x,c,kind,db):
     signature=c.get("brand",{}).get("signature","") if kind=="Email" else ""
     restored,version=saved(db,x,kind)
     state.setdefault("version_"+k,version)
-    working=state.setdefault("work_"+k,restored or original+("\n\n"+signature if signature and not original.endswith(signature) else ""))
+    baseline=restored or original
+    if kind=="Email" and signature:
+        title,content=split(baseline)
+        if content.endswith(signature):
+            content=content[:-len(signature)].rstrip()
+        baseline="Subject: "+title+"\n\n"+content
+    working=state.setdefault("work_"+k,baseline)
     if working!=original:
         st.caption("Working copy · Original preserved")
     st.caption("Edits stay in this session. Download or copy before refreshing.")

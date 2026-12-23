@@ -62,7 +62,8 @@ def run(db, config, progress=lambda value,msg: None):
                     except (requests.RequestException,ValueError,KeyError,TypeError,IndexError,AttributeError) as exc:
                         diagnostic("Checking other available listings.",type(exc).__name__)
             elif config["provider"]=="Wikivoyage":
-                fallback={"Shopping":"Shopping","Accommodation":"Accommodation","Dining":"Restaurant","Bars & drinks":"Bar"}.get(config["category"]) if config.get("automatic") else None
+                legacy_automatic="automatic" not in config
+                fallback={"Shopping":"Shopping","Accommodation":"Accommodation","Dining":"Restaurant","Bars & drinks":"Bar"}.get(config["category"]) if (config.get("automatic") or legacy_automatic) else None
                 try:
                     raw=voyage.discover(*args,log=diagnostic,geo=config.get("geo"))
                 except (ValueError,KeyError,TypeError,requests.RequestException) as exc:

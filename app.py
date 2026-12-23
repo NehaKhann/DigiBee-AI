@@ -351,7 +351,10 @@ def campaigns():
         business_tables.balances(db,c["limit"]*(c.get("depth",3)+2*int(bool(c.get("find_sites")))) if c.get("remote_research") else 0,c["provider"]=="Apify")
         st.caption("Retry creates a separate search with the same settings. The original stays in history. Drafts can be prepared in Inbox.")
         if st.button("Retry discovery",icon=":material/refresh:",type="primary"):
-            execute(c,False)
+            retry_config=c
+            if c["provider"]=="Wikivoyage" and c["category"] in voyage.SECTIONS and not c.get("automatic"):
+                retry_config=dict(c,provider="OpenStreetMap",automatic=True)
+            execute(retry_config,False)
     rows=r["leads"]
     if rows:
         insights.campaign_result(db,r)

@@ -200,3 +200,12 @@ Validation:
 - The current review package is [DigiBee_Review_Package.zip](DigiBee_Review_Package.zip).
 
 Remaining work is recorded in `CONTINUATION.md`. QA URL: http://127.0.0.1:8505. n8n is not running on port 5678. No live provider credentials or external server were used.
+
+## 24 December 2026 — Live and QA deployment
+
+- Backed up the live SQLite database before restart.
+- Promoted the legacy campaign retry fallback and plain-text signature safeguards to the live root application.
+- Rebuilt the QA preview and restarted both Streamlit servers.
+- Live app: http://127.0.0.1:8501
+- QA app: http://127.0.0.1:8505
+- Both endpoints and browser smoke checks returned HTTP 200 with no Streamlit exceptions.
