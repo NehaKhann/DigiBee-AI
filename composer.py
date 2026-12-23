@@ -121,8 +121,9 @@ def compose(x,c,kind,db):
         st.download_button("Download WhatsApp",text,prefix+"-WhatsApp.txt",key=k+"download",on_click="ignore")
         return
     files={prefix+".txt":text.encode("utf-8")}
+    dirty=bool(restored and text!=restored) or working!=original
     with st.spinner("Preparing email preview…"):
-        html=materials.email(x,c,subject,body)
+        html=materials.email(x,c,subject,body,include_note=not dirty)
     files[prefix+".html"]=html.encode("utf-8")
     plain,brand=st.tabs(["Plain Text","Branded Email"])
     with plain:

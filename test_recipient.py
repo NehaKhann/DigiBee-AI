@@ -19,6 +19,10 @@ class RecipientTests(unittest.TestCase):
             materials.email(x,c,"For Ciccio","Hello Ciccio")
         html=materials.email(x,c,"Osteria Gamberoni","<script>invalid</script>")
         self.assertNotIn("<script>",html)
+        with_highlight=materials.email(x,c,"Osteria Gamberoni","Hello Osteria Gamberoni")
+        replacement=materials.email(x,c,"Osteria Gamberoni","Hello Osteria Gamberoni",include_note=False)
+        self.assertIn("Clear headings",with_highlight)
+        self.assertNotIn("Clear headings",replacement)
         for report in [True,False]:
             data=materials.pdf(x,c,report)
             self.assertEqual(len(materials.previews(data)),1)

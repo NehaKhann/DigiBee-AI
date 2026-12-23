@@ -97,6 +97,8 @@ def format_block(b,key,reopen,d):
     else:
         label="Message" if b.get("main") else "One point per line" if kind=="Bullets" else kind+" text"
         b["text"]=st.text_area(label,b["text"],key=key+"text",height=145 if b.get("main") else 100)
+        if b.get("main") and b["text"]!=b.get("original",""):
+            d["message_override"]=True
     if kind in (*model.PICTURES,"Button"):
         b["link"]=st.text_input("Destination URL",b["link"],key=key+"link",placeholder="https://")
     with st.expander("Style & links",key=key+"style"):

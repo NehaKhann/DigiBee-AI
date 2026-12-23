@@ -60,7 +60,7 @@ def findings(x,offer):
     return [FINDINGS.get(item,item) for item in x.get("sales_evidence",{}).get(offer,[])]
 
 
-def email(x,c,subject,body):
+def email(x,c,subject,body,include_note=True):
     if not recipient.matches(x,subject+" "+body):
         raise ValueError("Check the recipient and profile.")
     b=company.brand(c)
@@ -70,7 +70,7 @@ def email(x,c,subject,body):
     link=f'<a href="{escape(b["sites"][0])}" style="color:{GREEN};font-weight:bold">Explore {brand} services</a>' if b["sites"] else ""
     contact=escape(company.footer(b))
     note=""
-    recommended=recommendations(x,c)
+    recommended=recommendations(x,c) if include_note else []
     if recommended:
         offer=recommended[0]
         note=f'<div style="background:#eff7f3;border-left:4px solid {YELLOW};padding:16px;margin:20px 0"><strong>{escape(offer)}</strong><br>{escape(benefit(offer))}</div>'

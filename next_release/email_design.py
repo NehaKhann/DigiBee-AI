@@ -17,7 +17,7 @@ def block(kind,text="",**fields):
         raise ValueError("Unknown section type.")
     b=dict(id=uid(),kind=kind,text=text,right="",link="",align="Left",size=SIZES.get(kind,16),
            color="#203d37",bg="#ffffff",bold=kind in ("Heading","Subheading","Button","Header"),
-           italic=False,underline=False,marks=[],image="")
+           italic=False,underline=False,marks=[],image="",original="")
     b.update(fields)
     return b
 
@@ -77,7 +77,10 @@ def starter(c,x,subject,body,preset=PRESETS[0]):
     if b.get("signature"):
         rows.append(block("Signature",b["signature"]))
     rows.append(block("Footer",company.footer(b),bg="#f7f7ee"))
-    return dict(subject=subject,template=preset,primary=primary,accent=color(b["accent"]),background="#edf3ef",blocks=rows)
+    for row in rows:
+        if row.get("main"):
+            row["original"]=row["text"]
+    return dict(subject=subject,template=preset,primary=primary,accent=color(b["accent"]),background="#edf3ef",blocks=rows,message_override=False)
 
 def fields(x,c):
     offers=materials.recommendations(x,c)
@@ -130,6 +133,8 @@ def render(d,x,c):
     alternative=[]
     for b in d["blocks"]:
         kind=b["kind"]
+        if d.get("message_override") and kind in ("Service highlight","Subheading","Button"):
+            continue
         align={"Left":"left","Center":"center","Right":"right"}[b["align"]]
         size=max(10,min(64,int(b["size"])))
         fg,bg=color(b["color"]),color(b["bg"])
@@ -219,7 +224,9 @@ def store_template(db,company_name,name,d,prior=None):
 
 def reusable(d,x,c,keep_message=False):
     template=copy.deepcopy(d)
+    template["message_override"]=False
     for b in template["blocks"]:
+        b["original"]=""
         if b.get("main") and not keep_message:
             b["text"]="{message}"
             b["marks"]=[]
@@ -239,7 +246,10 @@ def reusable(d,x,c,keep_message=False):
 def apply_template(raw,message,name):
     d=json.loads(raw)
     d["template"]=name
+    d["message_override"]=False
     for b in d["blocks"]:
         b["id"]=uid()
         b["text"]=b["text"].replace("{message}",message)
+        if b.get("main"):
+            b["original"]=b["text"]
     return d

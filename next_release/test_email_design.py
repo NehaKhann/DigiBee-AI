@@ -99,6 +99,7 @@ class Studio(unittest.TestCase):
         d=copy.deepcopy(self.d)
         main=next(row for row in d["blocks"] if row.get("main"))
         main["text"]="Replacement message for Orchard"
+        d["message_override"]=True
         d["blocks"]=[row for row in d["blocks"] if row.get("main") or row["kind"] not in ("Footer","Service highlight","Signature")]
         d["blocks"].append(design.block("Signature","DigiBee"))
 
@@ -106,6 +107,7 @@ class Studio(unittest.TestCase):
         text=design.canonical_text(d,self.x,self.c)
         self.assertIn("Replacement message for Orchard",body)
         self.assertNotIn("Hello Orchard",body)
+        self.assertNotIn("Clear headings",html)
         self.assertEqual(body.count("Replacement message for Orchard"),1)
         composer.save_edit(db=self.db,x=self.x,kind="Email",text=text,revision=0,design=d,c=self.c)
         saved,_=composer.saved(self.db,self.x,"Email")

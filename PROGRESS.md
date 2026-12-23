@@ -209,3 +209,13 @@ Remaining work is recorded in `CONTINUATION.md`. QA URL: http://127.0.0.1:8505. 
 - Live app: http://127.0.0.1:8501
 - QA app: http://127.0.0.1:8505
 - Both endpoints and browser smoke checks returned HTTP 200 with no Streamlit exceptions.
+## 24 December 2026 — Message replacement fix
+
+- Replacing the visual email main message no longer reuses previous main-message text.
+- Template-generated service highlights, subheadings and buttons are excluded after an intentional message replacement.
+- Live branded HTML no longer adds an automatic service-highlight block for a customized/replaced message.
+- Added replacement regressions for plain-text, HTML and shared template metadata.
+- Live suite passed 73/73 tests.
+- QA suite passed 108/108 tests.
+- Live and QA applications were restarted and both return HTTP 200.
+- Live and QA browser smoke checks remain healthy.
