@@ -370,7 +370,7 @@ def campaigns():
         retry_config=c
         if c["provider"]=="Wikivoyage" and c["category"] in voyage.SECTIONS and not c.get("automatic"):
             if st.checkbox("Include public maps if the guide has no new matches",value="automatic" not in c,key=f"maps_retry_{rid}"):
-                retry_config=dict(c,automatic=True)
+                retry_config=dict(c,provider="OpenStreetMap",automatic=True)
         st.caption("Retry keeps the original settings and saves a separate campaign." if simulated else "Retry repeats discovery. Prepare drafts separately in Inbox.")
         if st.button("Retry discovery",icon=":material/refresh:",type="primary"):
             execute(retry_config,simulated and bool(c.get("ai_requested")))

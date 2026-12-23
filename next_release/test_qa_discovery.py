@@ -62,5 +62,12 @@ class DiscoveryQA(unittest.TestCase):
         with patch.object(discovery,"discover",side_effect=RuntimeError):
             run=self.launch("OpenStreetMap")
             self.assertIn("Application error",activity.failure(run))
+    def test_live_simulation_guard(self):
+        cfg=dict(company="DigiBee",country="MY",city="Kuala Lumpur",category="Restaurant",
+                 provider="Apify",limit=5,service="SEO",offers=["SEO"],icp={"threshold":60},
+                 channel="Both",simulated=True,qa_scenario="Normal discovery")
+        with patch.object(campaign,"fixture_session",None):
+            with self.assertRaises(ValueError):
+                campaign.run(self.db,cfg)
     def test_time(self):
         self.assertTrue(activity.local_time(dict(config={},started="2026-12-23 18:00:00")).startswith("2026-12-24 02:00"))

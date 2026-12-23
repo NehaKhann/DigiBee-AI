@@ -1,4 +1,5 @@
 import io
+import copy
 import base64
 import re
 import zipfile
@@ -21,13 +22,17 @@ def saved(db,x,kind):
     return "",0
 
 
-def save_edit(db,x,kind,text,revision,design=None):
+def save_edit(db,x,kind,text,revision,design=None,c=None):
     with db:
         db.execute("BEGIN IMMEDIATE")
         original=x.get(drafts.CHANNELS[kind][0])
         if not original or not recipient.bound(db,x) or not recipient.matches(x,text) or saved(db,x,kind)[1]!=revision:
             raise ValueError("This draft changed. Refresh and check the business before saving.")
         if kind=="Email":
+            if c is not None and design is not None:
+                canonical=email_design.canonical_text(design,x,c)
+                if canonical!=text:
+                    raise ValueError("The subject and plain-text preview no longer match the visual design.")
             if text!=saved(db,x,kind)[0] or email_design.load(db,x,revision)!=design:
                 attachments.invalidate(db,x)
             if design is not None:
@@ -55,7 +60,12 @@ def compose(x,c,kind,db):
     state=st.session_state
     signature=c.get("brand",{}).get("signature","") if kind=="Email" else ""
     restored,version=saved(db,x,kind)
-    baseline=restored or original+("\n\n"+signature if signature and not original.endswith(signature) else "")
+    baseline=restored or original
+    if kind=="Email" and signature:
+        title,content=split(baseline)
+        if content.endswith(signature):
+            content=content[:-len(signature)].rstrip()
+        baseline="Subject: "+title+"\n\n"+content
     if kind=="Email":
         title,content=split(baseline)
         baseline=f"Subject: {title}\n\n{content}"
@@ -65,9 +75,13 @@ def compose(x,c,kind,db):
     design=None
     if kind=="Email":
         base=state.get(k+"base")
-        if base is None:
+        base_revision=state.get(k+"base_revision")
+        if base is None or base_revision!=version:
             base=email_design.load(db,x,version) or email_design.starter(c,x,title,content)
-            state[k+"base"]=base
+            state[k+"base"]=copy.deepcopy(base)
+            state[k+"base_revision"]=version
+        else:
+            base=copy.deepcopy(base)
         result=email_studio.edit(db,x,c,k,base,split)
         if result is None:
             return
@@ -117,10 +131,10 @@ def compose(x,c,kind,db):
     if st.button("Save draft",key=k+"save",disabled=not dirty and bool(restored),type="primary"):
         try:
             with st.spinner("Saving your changes…"):
-                save_edit(db,x,kind,text,state["version_"+k],design)
+                save_edit(db,x,kind,text,state["version_"+k],design,c)
                 if design:
-                    import copy
                     state[k+"base"]=copy.deepcopy(design)
+                    state[k+"base_revision"]=state["version_"+k]+1
             state["version_"+k]+=1
             dirty=False
             notice.success("Draft saved for this business.")

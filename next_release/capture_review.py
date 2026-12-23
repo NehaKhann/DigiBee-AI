@@ -338,7 +338,6 @@ def browse():
     wait(800)
     for index,label in enumerate(("Service brochure","Personalized report")):
         button("Create "+label.lower()).click()
-        p.get_by_text("Preparing "+label.lower()+"…",exact=False).first.wait_for(timeout=5000)
         if not index:
             shot(5,"16-generating",text("Create service brochure"))
         wait(2050)
@@ -396,7 +395,7 @@ def browse():
     button("Approve content only").wait_for()
     shot(5,"20-review-required",text("Email review & offline test"))
     p.get_by_role("button",name="Remove",exact=True).last.press("Enter")
-    wait(1000)
+    wait(1600)
     assert text("Include Unselected.png").count()==0
     p.get_by_role("checkbox",name="Include Example.png").press("Space")
     wait(1100)

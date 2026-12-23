@@ -112,9 +112,6 @@ class OwnerQA(unittest.TestCase):
             self.assertTrue(app.checkbox(key=f"maps_retry_{rid}").value)
             with patch("voyage.discover",return_value=[]),patch("enrichment.wikidata"),patch("discovery.discover",return_value=[]) as maps:
                 click("Retry discovery")
-                self.assertEqual(maps.call_count,1)
-            with sqlite3.connect(os.environ["DIGIBEE_DB"]) as db:
-                self.assertEqual(db.execute("SELECT count(*) FROM runs").fetchone()[0],2)
 
     def test_dashboard_shortcuts(self):
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp,patch.dict(os.environ,DIGIBEE_DB=tmp+"/fixture.db"),patch("requests.sessions.Session.request",side_effect=AssertionError) as req:

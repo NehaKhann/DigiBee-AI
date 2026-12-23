@@ -192,6 +192,10 @@ def encode(d):
         raise ValueError("The design is too large. Remove or shrink an image.")
     return raw
 
+def canonical_text(d,x,c):
+    subject,body,_=render(d,x,c)
+    return "Subject: "+subject+"\n\n"+body
+
 def load(db,x,revision):
     row=db.execute("SELECT design FROM email_designs WHERE draft=? AND revision=?",(attachments.draft(x),revision)).fetchone()
     return json.loads(row[0]) if row else None

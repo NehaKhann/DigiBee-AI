@@ -181,3 +181,22 @@ Updated next_release/qa_sources.py, fixture_app.py, campaign.py, pipeline.py, ac
 Verified a QA-only backup before updating 8505. No port 8501 deployment. 106 tests passed. Headless Chrome exercised AI Agent on 8505 with 5 prospects, both channels, SEO, 60 points and a 3-page cap. A–E passed with 5 leads and 10 drafts each (#6, #7, #9, #10, #11). #8 was also saved, then repeated because the browser retained the prior Reports filter. #12–21 exercised all ten additional scenarios. #21 preserved two prospects and four drafts after supplemental map failure. Retry of #2 saved #22 with no changed original settings, five leads and ten drafts. Original QA records and settings matched the pre-update backup and usage_log remained empty.
 
 Review build c8ad37377cbb. The verified ZIP includes 38 new 8505 screenshots and 13_Discovery_QA/RESULTS.md. The previous walkthrough is retained and identified separately. The first browser matrix preceded final local-time and diagnostics refinements. Retry and fallback diagnostics were checked on the final server. No claim about live provider availability or lead quality. No external delivery or paid calls.
+
+## 23 December 2026 — Stabilization and synchronization pass
+
+Investigated and corrected the highest-priority review-build failures.
+
+- Legacy Wikivoyage campaigns with no `automatic` key now have an explicit public-map fallback path on retry. A new campaign with `automatic=False` remains provider-specific.
+- Simulated campaign configurations are rejected outside the isolated fixture process.
+- Email visual designs are now the authoritative content model. Saved plain-text text is generated from the same subject, blocks and personalization expansion, and repeated saves do not append old sections.
+- Added a replacement regression for the exact plain-text/HTML synchronization scenario. The test verifies that old message content is absent after replacement and that repeated saving retains one copy.
+- Brochure and personalized-report filenames and PDF types remain prospect-scoped and distinct. Browser capture verified both files are generated and included separately.
+- Stabilized the browser capture spinner wait and post-removal rerun timing.
+
+Validation:
+- 108 unittest and AppTest cases passed in the first clean assembled run.
+- The next run exposed one transient loopback transport failure that passed immediately in isolation.
+- An isolated browser capture completed end-to-end across campaign discovery, Inbox editing, brochure/report generation, attachments, WhatsApp, Reports, Settings, reset and mobile layouts.
+- The current review package is [DigiBee_Review_Package.zip](DigiBee_Review_Package.zip).
+
+Remaining work is recorded in `CONTINUATION.md`. QA URL: http://127.0.0.1:8505. n8n is not running on port 5678. No live provider credentials or external server were used.
