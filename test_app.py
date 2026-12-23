@@ -15,6 +15,14 @@ from bs4 import BeautifulSoup
 
 
 class Tests(unittest.TestCase):
+    def test_mobile_styles(self):
+        with open("style.css","r",encoding="utf-8") as stylesheet:
+            css=stylesheet.read()
+        self.assertIn("@media(max-width:768px)",css)
+        self.assertIn("grid-template-columns:repeat(2,minmax(0,1fr))",css)
+        self.assertIn("font-size:16px",css)
+        self.assertIn("overflow-x:auto",css)
+
     def test_explicit_contacts(self):
         page = BeautifulSoup('<a href="tel:+123456789"></a><a href="https://wa.me.invalid/123456789"></a>',"html.parser")
         self.assertEqual(contacts(page),{"phone":"+123456789"})

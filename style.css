@@ -92,3 +92,116 @@ button[kind] {font-weight:600;border-radius:11px}
 .event-fail b{background:#ffe2de;color:#9e3124}
 @media(max-width:1150px){.reachGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:550px){.reachGrid{grid-template-columns:minmax(0,1fr)}}
+
+@media(max-width:768px){
+ [data-testid="stAppViewContainer"] {min-width:0}
+ [data-testid="stMainBlockContainer"] {
+   max-width:100%!important;
+   padding:3.25rem .75rem 2.5rem!important;
+ }
+ [data-testid="stMainBlockContainer"] h1 {
+   font-size:1.55rem!important;
+   line-height:1.15!important;
+   margin-top:.15rem;
+ }
+ [data-testid="stMainBlockContainer"] h2 {font-size:1.28rem!important}
+ [data-testid="stMainBlockContainer"] h3 {font-size:1.08rem!important}
+ [data-testid="stSidebar"][data-collapsed="false"] {
+   width:min(280px,88vw)!important;
+   max-width:88vw!important;
+   min-width:0!important;
+ }
+ [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {
+   gap:.35rem!important;
+ }
+ [data-testid="stSidebar"] button[kind] {
+   min-height:42px;
+ }
+ [data-testid="stHeader"] {height:2.5rem}
+ [data-testid="stToolbar"] {right:.25rem}
+ .hero {border-radius:14px;padding:16px!important}
+ .hero strong {font-size:1.35rem!important;margin:8px 0!important}
+ .hero div {font-size:.88rem;max-width:none}
+ .summary {padding:12px;font-size:.88rem}
+ .st-key-launch,.st-key-details,.st-key-coverage,
+ [data-testid="stVerticalBlockBorderWrapper"] {
+   padding:12px!important;
+   border-radius:13px!important;
+ }
+ [data-testid="stMetric"] {
+   min-width:0!important;
+   padding:10px!important;
+ }
+ [data-testid="stMetricValue"] {font-size:1.45rem!important}
+ [data-testid="stMetricLabel"] p {font-size:.78rem!important}
+ .st-key-metrics [data-testid="stHorizontalBlock"] {
+   display:grid!important;
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;
+   gap:8px!important;
+ }
+ [data-testid="stMain"] [data-testid="stHorizontalBlock"] {
+   min-width:0;
+ }
+ [data-testid="stMain"] [data-testid="stColumn"] {
+   width:100%!important;
+   max-width:100%!important;
+   min-width:0!important;
+ }
+ [data-testid="stTabs"] [role="tablist"] {
+   width:100%;
+   overflow-x:auto;
+   overflow-y:hidden;
+   scrollbar-width:thin;
+ }
+ [data-testid="stTabs"] [role="tab"] {
+   flex:1 0 auto;
+   min-height:44px;
+   white-space:normal;
+   padding:.55rem .65rem;
+ }
+ [data-testid="stTextInput"] input,
+ [data-testid="stTextArea"] textarea,
+ [data-testid="stSelectbox"] > div,
+ [data-testid="stMultiselect"] > div,
+ [data-testid="stNumberInput"] input {
+   min-height:44px;
+   font-size:16px!important;
+ }
+ [data-testid="stTextArea"] textarea {line-height:1.45}
+ [data-testid="stButton"] button,
+ [data-testid="stDownloadButton"] button,
+ [data-testid="stFormSubmitButton"] button {
+   min-height:44px;
+   width:100%;
+ }
+ [data-testid="stDataFrame"] {width:100%!important;max-width:100%!important}
+ [data-testid="stDataFrame"] [data-testid="stDataFrameResizable"] {
+   overflow-x:auto!important;
+   max-width:100%;
+ }
+ [data-testid="stExpander"] details > summary {min-height:44px}
+ [data-testid="stExpander"] [data-testid="stExpanderDetails"] {padding:.25rem .1rem}
+ [data-testid="stIFrame"], [data-testid="stIFrame"] iframe {width:100%!important}
+ .message {border-radius:12px;padding:12px!important}
+ .message .subject {font-size:.98rem!important}
+ .message .body {font-size:.94rem;overflow-wrap:anywhere}
+ .copyDraft {min-height:44px;width:100%;margin-top:12px}
+ .reachGrid {grid-template-columns:minmax(0,1fr)!important}
+ .reach {padding:.65rem}
+ .eventList li {font-size:.86rem}
+ [data-testid="stAlert"], [data-testid="stNotification"] {
+   font-size:.9rem;
+   overflow-wrap:anywhere;
+ }
+ [data-testid="stCaptionContainer"] {overflow-wrap:anywhere}
+}
+
+@media(max-width:420px){
+ [data-testid="stMainBlockContainer"] {padding-left:.55rem!important;padding-right:.55rem!important}
+ .hero strong {font-size:1.22rem!important}
+ .st-key-metrics [data-testid="stHorizontalBlock"] {grid-template-columns:1fr 1fr!important}
+ [data-testid="stMetricValue"] {font-size:1.25rem!important}
+ [data-testid="stMetricLabel"] p {font-size:.72rem!important}
+ [data-testid="stTabs"] [role="tab"] {padding:.5rem}
+ [data-testid="stMarkdownContainer"] p {overflow-wrap:anywhere}
+}

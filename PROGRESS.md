@@ -219,3 +219,13 @@ Remaining work is recorded in `CONTINUATION.md`. QA URL: http://127.0.0.1:8505. 
 - QA suite passed 108/108 tests.
 - Live and QA applications were restarted and both return HTTP 200.
 - Live and QA browser smoke checks remain healthy.
+
+## 24 December 2026 — Mobile live layout
+
+- Added 768px and 420px responsive breakpoints for the live application.
+- Stacked controls and content at phone widths while preserving 2-column metric cards.
+- Enlarged mobile inputs and buttons to touch-friendly 44px heights.
+- Added horizontal overflow protection for tabs, dataframes, previews and nested controls.
+- Reduced mobile title, card, sidebar, hero and spacing sizes.
+- Browser validation at 390px and 1440px reported no horizontal overflow and no Streamlit exceptions.
+- QA and live suites passed; the mobile stylesheet is protected by a unittest regression.
