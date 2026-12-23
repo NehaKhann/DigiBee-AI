@@ -1,5 +1,5 @@
 {
-  "name": "DigiBee 12 · Master automation review",
+  "name": "DigiBee 12 · Master email automation",
   "id": "c8ut7DEUUlEwoEBo",
   "active": false,
   "nodes": [
@@ -10,7 +10,7 @@
       "typeVersion": 1,
       "position": [-100, -240],
       "parameters": {
-        "content": "## DigiBee master automation review\nManual execution sends one read-only campaign preview to the local DigiBee bridge.\n\nNo discovery, delivery, scheduling or external provider action is started.",
+        "content": "## DigiBee master email automation\nManual test flow only.\n\n1. Reserve one of two UTC-daily test sends.\n2. Send one message through Gmail SMTP.\n3. Confirm the successful send in DigiBee.\n\nNo campaign discovery, scheduled sending or prospect outreach is enabled.",
         "width": 900,
         "height": 170,
         "color": 4
@@ -18,7 +18,7 @@
     },
     {
       "id": "bee12-1",
-      "name": "Manual campaign review",
+      "name": "Run email test manually",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [0, 80],
@@ -26,25 +26,25 @@
     },
     {
       "id": "bee12-2",
-      "name": "Campaign review input",
+      "name": "Hardcoded email test",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [220, 80],
       "parameters": {
         "mode": "raw",
-        "jsonOutput": "{\n  \"request_id\": \"master-review-change-me\",\n  \"stage\": \"campaign\",\n  \"campaign_id\": 11\n}",
+        "jsonOutput": "{\n  \"request_id\": \"master-email-test-001\",\n  \"test_mode\": true,\n  \"sender\": \"n.nehakhan333@gmail.com\",\n  \"test_recipient\": \"n.nehakhan333@gmail.com\",\n  \"subject\": \"DigiBee automation test\",\n  \"body\": \"This is a DigiBee n8n email automation test. Please confirm that this email was received.\",\n  \"daily_limit\": 2\n}",
         "options": {}
       }
     },
     {
       "id": "bee12-3",
-      "name": "DigiBee live bridge preview",
+      "name": "Reserve test send",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [500, 80],
       "parameters": {
         "method": "POST",
-        "url": "http://127.0.0.1:8512/v1/preview",
+        "url": "http://127.0.0.1:8512/v1/email-test",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
@@ -64,14 +64,49 @@
     },
     {
       "id": "bee12-4",
-      "name": "Review bridge result",
-      "type": "n8n-nodes-base.noOp",
-      "typeVersion": 1,
+      "name": "Send Gmail test",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
       "position": [790, 80],
-      "parameters": {}
+      "parameters": {
+        "fromEmail": "={{ $json.sender }}",
+        "toEmail": "={{ $json.test_recipient }}",
+        "subject": "={{ $json.subject }}",
+        "text": "={{ $json.body }}",
+        "options": {}
+      },
+      "credentials": {
+        "smtp": {
+          "id": "CGJhKO2VtF1ekH5U",
+          "name": "DigiBee Gmail SMTP Test"
+        }
+      }
     },
     {
       "id": "bee12-5",
+      "name": "Confirm test send",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1080, 80],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8512/v1/email-test-confirm",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({request_id: $('Hardcoded email test').item.json.request_id}) }}",
+        "options": {"timeout": 10000}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "2vCA2B01ndjLZ1Xs",
+          "name": "DigiBee local bridge"
+        }
+      }
+    },
+    {
+      "id": "bee12-6",
       "name": "Scheduled automation disabled",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
@@ -83,20 +118,23 @@
     }
   ],
   "connections": {
-    "Manual campaign review": {
-      "main": [[{"node": "Campaign review input", "type": "main", "index": 0}]]
+    "Run email test manually": {
+      "main": [[{"node": "Hardcoded email test", "type": "main", "index": 0}]]
     },
-    "Campaign review input": {
-      "main": [[{"node": "DigiBee live bridge preview", "type": "main", "index": 0}]]
+    "Hardcoded email test": {
+      "main": [[{"node": "Reserve test send", "type": "main", "index": 0}]]
     },
-    "DigiBee live bridge preview": {
-      "main": [[{"node": "Review bridge result", "type": "main", "index": 0}]]
+    "Reserve test send": {
+      "main": [[{"node": "Send Gmail test", "type": "main", "index": 0}]]
+    },
+    "Send Gmail test": {
+      "main": [[{"node": "Confirm test send", "type": "main", "index": 0}]]
     }
   },
   "settings": {
     "executionOrder": "v1",
     "saveDataSuccessExecution": "none",
     "saveDataErrorExecution": "none",
-    "saveManualExecutions": false
+    "saveManualExecutions": true
   }
 }
