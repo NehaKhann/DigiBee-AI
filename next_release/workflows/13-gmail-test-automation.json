@@ -1,0 +1,203 @@
+{
+  "name": "DigiBee 13 · Gmail test automation",
+  "id": "nPkzxS9AuHApNusN",
+  "active": false,
+  "nodes": [
+    {
+      "id": "bee13-0",
+      "name": "Gmail test overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -160,
+        -260
+      ],
+      "parameters": {
+        "content": "## DigiBee Gmail test automation\nManual test only. The flow reserves one of two UTC-daily test sends in DigiBee, validates the recipient, sends one email through Gmail SMTP, then confirms success.\n\nThe sender and test recipient must be explicitly entered. No prospect outreach or scheduled sending is enabled.",
+        "width": 1060,
+        "height": 190,
+        "color": 4
+      }
+    },
+    {
+      "id": "bee13-1",
+      "name": "Run Gmail test manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        80
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "bee13-2",
+      "name": "Test email input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        80
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"request_id\": \"gmail-test-change-me\",\n  \"test_mode\": true,\n  \"sender\": \"n.nehakhan333@gmail.com\",\n  \"test_recipient\": \"n.nehakhan333@gmail.com\",\n  \"subject\": \"DigiBee automation test\",\n  \"body\": \"This is a DigiBee n8n automation test. Please confirm that this email is received.\",\n  \"daily_limit\": 2\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "bee13-3",
+      "name": "Reserve test send",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8512/v1/email-test",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "2vCA2B01ndjLZ1Xs",
+          "name": "DigiBee local bridge"
+        }
+      }
+    },
+    {
+      "id": "bee13-4",
+      "name": "Send reserved email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2,
+      "position": [
+        790,
+        80
+      ],
+      "parameters": {
+        "fromEmail": "={{ $json.sender }}",
+        "toEmail": "={{ $json.test_recipient }}",
+        "subject": "={{ $json.subject }}",
+        "text": "={{ $json.body }}",
+        "options": {}
+      },
+      "credentials": {
+        "smtp": {
+          "id": "CGJhKO2VtF1ekH5U",
+          "name": "DigiBee Gmail SMTP Test"
+        }
+      }
+    },
+    {
+      "id": "bee13-5",
+      "name": "Confirm test send",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1080,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8512/v1/email-test-confirm",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({request_id: $('Test email input').item.json.request_id}) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "2vCA2B01ndjLZ1Xs",
+          "name": "DigiBee local bridge"
+        }
+      }
+    },
+    {
+      "id": "bee13-6",
+      "name": "Scheduled automation disabled",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        310
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Run Gmail test manually": {
+      "main": [
+        [
+          {
+            "node": "Test email input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test email input": {
+      "main": [
+        [
+          {
+            "node": "Reserve test send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserve test send": {
+      "main": [
+        [
+          {
+            "node": "Send reserved email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send reserved email": {
+      "main": [
+        [
+          {
+            "node": "Confirm test send",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": true
+  },
+  "id": ""
+}

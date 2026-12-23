@@ -9,6 +9,21 @@ import email_review as mail
 import storage,recipient,presentation,providers,site_match,workflow_bridge as bridge,firecrawl_client as fc,maintenance
 
 class Release(unittest.TestCase):
+    def test_email_test_reservation_limit_and_confirm(self):
+        data=dict(test_mode=True,request_id="email-test-001",sender="n.nehakhan333@gmail.com",
+                  test_recipient="n.nehakhan333@gmail.com",subject="DigiBee test",body="This is a DigiBee automation test.",
+                  daily_limit=2)
+        code,result=bridge.email_test(self.db,data)
+        self.assertEqual(code,200)
+        self.assertEqual(result["status"],"reserved")
+        code,result=bridge.email_test_confirm(self.db,dict(request_id="email-test-001"))
+        self.assertEqual(code,200)
+        code,_=bridge.email_test(self.db,dict(data,request_id="email-test-002"))
+        self.assertEqual(code,200)
+        bridge.email_test_confirm(self.db,dict(request_id="email-test-002"))
+        code,_=bridge.email_test(self.db,dict(data,request_id="email-test-003"))
+        self.assertEqual(code,429)
+
     def test_delete_campaign_backup_and_isolation(self):
         with tempfile.TemporaryDirectory() as folder:
             db=storage.connect(folder+"/campaign.db")
@@ -120,7 +135,7 @@ class Release(unittest.TestCase):
 
     def test_workflows(self):
         paths=list(Path("workflows").glob("*.json"))
-        self.assertEqual(len(paths),12)
+        self.assertEqual(len(paths),13)
         for path in paths:
             job=json.loads(path.read_text(encoding="utf8"))
             self.assertFalse(job["active"])

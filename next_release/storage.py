@@ -11,6 +11,7 @@ def connect(path="digibee.db"):
     db = sqlite3.connect(path)
     db.row_factory = sqlite3.Row
     db.executescript("""
+    CREATE TABLE IF NOT EXISTS email_test_requests(request_id TEXT PRIMARY KEY,sender TEXT,recipient TEXT,subject TEXT,body TEXT,status TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP);
     CREATE TABLE IF NOT EXISTS profiles(company TEXT PRIMARY KEY, services TEXT, knowledge TEXT);
     CREATE TABLE IF NOT EXISTS company_settings(company TEXT PRIMARY KEY, settings TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS usage_log(provider TEXT, day TEXT);

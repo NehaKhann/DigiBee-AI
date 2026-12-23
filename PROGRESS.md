@@ -261,3 +261,13 @@ Remaining work is recorded in `CONTINUATION.md`. QA URL: http://127.0.0.1:8505. 
 - Reduced mobile title, card, sidebar, hero and spacing sizes.
 - Browser validation at 390px and 1440px reported no horizontal overflow and no Streamlit exceptions.
 - QA and live suites passed; the mobile stylesheet is protected by a unittest regression.
+
+## 24 December 2026 — Gmail test automation
+
+- Created `DigiBee 13 · Gmail test automation` as an inactive manual n8n workflow.
+- Added a local Gmail SMTP credential template for n.nehakhan333@gmail.com.
+- Added authenticated bridge endpoints for test-send reservation and confirmation.
+- Enforced a default 2-email UTC-daily limit for test sending.
+- Added unit coverage for reservation, confirmation and third-test rejection.
+- No email is sent until n8n has a real Gmail App Password credential and the workflow is manually executed.
+- n8n now contains 13 workflow records; the Gmail test remains inactive.

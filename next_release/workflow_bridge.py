@@ -101,6 +101,59 @@ def preview(db,data):
     return status(db,ticket)
 
 
+def email_test(db,data):
+    sender=(data.get("sender") or "").strip().casefold()
+    recipient=(data.get("test_recipient") or "").strip().casefold()
+    subject=(data.get("subject") or "").strip()
+    body=(data.get("body") or "").strip()
+    ticket=(data.get("request_id") or "").strip()
+    limit=data.get("daily_limit",2)
+    test_mode=data.get("test_mode") is True
+    address=re.compile(r"^[\w.+%-]+@[\w.-]+\.[A-Za-z]{2,}$")
+    if not test_mode:
+        return 400,{"status":"invalid","reason":"Test mode is required"}
+    if not address.fullmatch(sender) or not address.fullmatch(recipient):
+        return 400,{"status":"invalid","reason":"Check the sender and test recipient"}
+    if not re.fullmatch(r"[A-Za-z0-9_-]{8,100}",ticket):
+        return 400,{"status":"invalid","reason":"Request ID must be 8-100 safe characters"}
+    if type(limit)!=int or not 1<=limit<=2:
+        return 400,{"status":"invalid","reason":"The test limit must be 1 or 2"}
+    if not 1<=len(subject)<=200 or not 20<=len(body)<=5000:
+        return 400,{"status":"invalid","reason":"Subject and test body lengths are invalid"}
+    with db:
+        count=db.execute(
+            "SELECT count(*) FROM email_test_requests WHERE sender=? AND recipient=? AND status IN ('reserved','sent') AND date(created)=date('now')",
+            (sender,recipient)
+        ).fetchone()[0]
+        if count>=limit:
+            return 429,{"status":"daily limit reached","sent_today":count,"limit":limit}
+        existing=db.execute("SELECT status FROM email_test_requests WHERE request_id=?",(ticket,)).fetchone()
+        if existing:
+            if existing["status"]=="sent":
+                return 200,{"status":"already sent","request_id":ticket}
+            return 200,{"status":"reserved","request_id":ticket,"sender":sender,"recipient":recipient,
+                        "subject":subject,"body":body,"limit":limit,"sent_today":count}
+        db.execute(
+            "INSERT INTO email_test_requests(request_id,sender,recipient,subject,body,status) VALUES(?,?,?,?,?,?)",
+            (ticket,sender,recipient,subject,body,"reserved")
+        )
+    return 200,{"status":"reserved","request_id":ticket,"sender":sender,"recipient":recipient,
+                "subject":subject,"body":body,"limit":limit,"sent_today":count}
+
+
+def email_test_confirm(db,data):
+    ticket=(data.get("request_id") or "").strip()
+    if not re.fullmatch(r"[A-Za-z0-9_-]{8,100}",ticket):
+        return 400,{"status":"invalid"}
+    with db:
+        row=db.execute("SELECT status FROM email_test_requests WHERE request_id=?",(ticket,)).fetchone()
+        if not row:
+            return 404,{"status":"unknown"}
+        if row["status"]!="sent":
+            db.execute("UPDATE email_test_requests SET status='sent' WHERE request_id=?",(ticket,))
+    return 200,{"status":"sent","request_id":ticket}
+
+
 class Bridge(BaseHTTPRequestHandler):
     def log_message(self,*args):
         pass
@@ -108,26 +161,42 @@ class Bridge(BaseHTTPRequestHandler):
     def do_POST(self):
         result={}
         code=401
-        if self.path in ("/v1/requests","/v1/preview","/v1/status") and hmac.compare_digest(self.headers.get("Authorization","").encode(),self.server.auth):
+        authorized=hmac.compare_digest(self.headers.get("Authorization","").encode(),getattr(self.server,"auth",b""))
+        if self.path not in ("/v1/requests","/v1/preview","/v1/status","/v1/email-test","/v1/email-test-confirm"):
+            code=404
+        elif not authorized:
+            code=401
+        else:
             try:
                 length=int(self.headers.get("Content-Length","0"))
                 if not 0<length<=4096:
                     raise ValueError()
                 data=json.loads(self.rfile.read(length))
-                if not isinstance(data,dict) or set(data)-{"request_id","stage","campaign_id","prospect_id"}:
-                    raise ValueError()
+                if not isinstance(data,dict):
+                    raise TypeError()
+                allowed={"request_id","stage","campaign_id","prospect_id","test_mode","sender","test_recipient","subject","body","daily_limit"}
+                if set(data)-allowed:
+                    raise TypeError()
                 db=storage.connect(os.getenv("DIGIBEE_DB","digibee.db"))
                 try:
                     if self.path=="/v1/status":
                         code,result=status(db,data.get("request_id"))
                     elif self.path=="/v1/preview":
                         code,result=preview(db,data)
+                    elif self.path=="/v1/email-test":
+                        code,result=email_test(db,data)
+                    elif self.path=="/v1/email-test-confirm":
+                        code,result=email_test_confirm(db,data)
                     else:
                         code,result=register(db,data)
                 finally:
                     db.close()
+            except json.JSONDecodeError:
+                code=400
+                result={"status":"invalid json"}
             except (ValueError,TypeError):
                 code=400
+                result={"status":"invalid"}
             except Exception:
                 code,result=503,{"status":"unavailable"}
         self.send_response(code)
