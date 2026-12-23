@@ -99,7 +99,13 @@
       },
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 3000
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "2vCA2B01ndjLZ1Xs",
+          "name": "DigiBee local bridge"
+        }
+      }
     },
     {
       "id": "bee11-6",
@@ -175,5 +181,6 @@
     "saveDataSuccessExecution": "none",
     "saveDataErrorExecution": "none",
     "saveManualExecutions": false
-  }
+  },
+  "id": "x1VkIYuThrQV4x0d"
 }

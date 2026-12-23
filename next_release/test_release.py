@@ -9,6 +9,15 @@ import email_review as mail
 import storage,recipient,presentation,providers,site_match,workflow_bridge as bridge,firecrawl_client as fc
 
 class Release(unittest.TestCase):
+    def test_n8n_workflows_are_inactive_and_credentialed(self):
+        for path in sorted(Path("workflows").glob("*.json")):
+            workflow=json.loads(path.read_text())
+            self.assertFalse(workflow.get("active",False))
+            http_nodes=[node for node in workflow["nodes"] if node["type"]=="n8n-nodes-base.httpRequest"]
+            self.assertTrue(http_nodes)
+            for node in http_nodes:
+                self.assertEqual(node["credentials"]["httpHeaderAuth"]["name"],"DigiBee local bridge")
+
     def setUp(self):
         self.db=storage.connect(":memory:")
         self.addCleanup(self.db.close)
@@ -103,7 +112,9 @@ class Release(unittest.TestCase):
             job=json.loads(path.read_text(encoding="utf8"))
             self.assertFalse(job["active"])
             for node in job["nodes"]:
-                self.assertNotIn("credentials",node)
+                if node["type"]=="n8n-nodes-base.httpRequest":
+                    credential=node["credentials"]["httpHeaderAuth"]
+                    self.assertEqual(credential["name"],"DigiBee local bridge")
                 if "schedule" in node["type"].lower():
                     self.assertTrue(node["disabled"])
         data=dict(stage="qualification",request_id="ticket-0001",campaign_id=1,prospect_id=recipient.key(self.row))

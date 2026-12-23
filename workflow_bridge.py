@@ -104,14 +104,27 @@ class Bridge(BaseHTTPRequestHandler):
     def do_POST(self):
         result={}
         code=401
-        if self.path in ("/v1/requests","/v1/preview","/v1/status") and hmac.compare_digest(self.headers.get("Authorization","").encode(),self.server.auth):
+        authorized=hmac.compare_digest(
+            self.headers.get("Authorization","").encode(),
+            getattr(self.server,"auth",b"")
+        )
+        if self.path not in ("/v1/requests","/v1/preview","/v1/status"):
+            code=404
+            result={"status":"unknown endpoint"}
+        elif not authorized:
+            code=401
+            result={"status":"unauthorized"}
+        else:
             try:
                 length=int(self.headers.get("Content-Length","0"))
                 if not 0<length<=4096:
-                    raise ValueError()
+                    raise ValueError("invalid body length")
                 data=json.loads(self.rfile.read(length))
-                if not isinstance(data,dict) or set(data)-{"request_id","stage","campaign_id","prospect_id"}:
-                    raise ValueError()
+                if not isinstance(data,dict):
+                    raise TypeError("json body must be an object")
+                allowed={"request_id","stage","campaign_id","prospect_id"}
+                if set(data)-allowed:
+                    raise TypeError("unknown payload fields")
                 db=storage.connect(os.getenv("DIGIBEE_DB","digibee.db"))
                 try:
                     if self.path=="/v1/status":
@@ -122,10 +135,15 @@ class Bridge(BaseHTTPRequestHandler):
                         code,result=register(db,data)
                 finally:
                     db.close()
-            except (ValueError,TypeError):
+            except json.JSONDecodeError:
                 code=400
+                result={"status":"invalid json"}
+            except (ValueError,TypeError) as exc:
+                code=400
+                result={"status":"invalid", "detail":str(exc)}
             except Exception:
-                code,result=503,{"status":"unavailable"}
+                code=503
+                result={"status":"unavailable"}
         self.send_response(code)
         self.send_header("Content-Type","application/json")
         self.end_headers()

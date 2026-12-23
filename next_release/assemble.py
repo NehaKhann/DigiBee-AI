@@ -11,7 +11,7 @@ OUTPUT=ROOT/".ui-review"/"studio-preview"
 
 def assemble():
     originals=json.loads((HERE/"baseline.json").read_text())
-    promoted={"app.py","campaign.py","composer.py","materials.py","test_app.py","test_recipient.py","test_email_design.py"}
+    promoted={"app.py","campaign.py","composer.py","materials.py","test_app.py","test_recipient.py","test_email_design.py","test_release.py","settings_ui.py","workflow_bridge.py"}
     for name,checksum in originals.items():
         if name in promoted:
             continue

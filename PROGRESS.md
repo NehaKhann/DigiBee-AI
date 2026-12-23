@@ -230,6 +230,18 @@ Remaining work is recorded in `CONTINUATION.md`. QA URL: http://127.0.0.1:8505. 
 - Final live suite passed 74/74 tests.
 - Final QA suite passed 109/109 tests.
 
+## 24 December 2026 — Local n8n automation setup
+
+- Installed n8n 2.50.18 locally under `.ui-review/n8n-local`.
+- Started the editor on http://127.0.0.1:5678.
+- Started the DigiBee loopback bridge on port 8512 against the live SQLite database.
+- Imported the local `DigiBee local bridge` Header Auth credential.
+- Imported exactly 11 inactive DigiBee workflow previews.
+- Attached the bridge credential to HTTP nodes in all workflow JSON files.
+- Verified live campaign 11 through `/v1/preview`; the result was `previewed`.
+- Live Settings now includes an n8n workflow editor link.
+- All email, WhatsApp, reply, follow-up, and meeting stages remain disabled.
+
 ## 24 December 2026 — Mobile live layout
 
 - Added 768px and 420px responsive breakpoints for the live application.
