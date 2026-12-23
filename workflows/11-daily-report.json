@@ -1,0 +1,179 @@
+{
+  "name": "DigiBee 11 · Daily performance reporting",
+  "active": false,
+  "nodes": [
+    {
+      "id": "bee11-0",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -320
+      ],
+      "parameters": {
+        "content": "## DigiBee   /   11   •   Daily performance reporting\nCalculate the selected campaign snapshot from the local database. No forecast or revenue assumptions.\n\n**PREVIEW ONLY   ·   MANUAL REVIEW**",
+        "width": 1090,
+        "height": 180,
+        "color": 4
+      }
+    },
+    {
+      "id": "bee11-1",
+      "name": "Input guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -105
+      ],
+      "parameters": {
+        "content": "### 01   Select record\nEnter campaign ID.",
+        "width": 450,
+        "height": 290,
+        "color": 5
+      }
+    },
+    {
+      "id": "bee11-2",
+      "name": "Safety guide",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        370,
+        -105
+      ],
+      "parameters": {
+        "content": "### 02   Authenticated review\nUse local Header Auth. Retries reuse the same request reference.",
+        "width": 620,
+        "height": 290,
+        "color": 2
+      }
+    },
+    {
+      "id": "bee11-3",
+      "name": "Manual review",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        20
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "bee11-4",
+      "name": "Campaign and request ID",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        165,
+        20
+      ],
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"stage\": \"daily-report\",\n  \"campaign_id\": 0,\n  \"request_id\": \"review-11-change-me\"\n}",
+        "options": {}
+      }
+    },
+    {
+      "id": "bee11-5",
+      "name": "DigiBee local preview",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        20
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8512/v1/preview",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 10000
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000
+    },
+    {
+      "id": "bee11-6",
+      "name": "Review synchronized result",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        800,
+        20
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "bee11-7",
+      "name": "Schedule disabled",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -20,
+        270
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "disabled": true
+    }
+  ],
+  "connections": {
+    "Manual review": {
+      "main": [
+        [
+          {
+            "node": "Campaign and request ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Campaign and request ID": {
+      "main": [
+        [
+          {
+            "node": "DigiBee local preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DigiBee local preview": {
+      "main": [
+        [
+          {
+            "node": "Review synchronized result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  }
+}

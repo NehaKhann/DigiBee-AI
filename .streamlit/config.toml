@@ -1,0 +1,16 @@
+[theme]
+primaryColor = "#087567"
+backgroundColor = "#F6F8FA"
+secondaryBackgroundColor = "#EAF0F1"
+textColor = "#192C2B"
+base = "light"
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+[server]
+address = "127.0.0.1"
+[browser]
+gatherUsageStats = false
+
+
+[client]
+toolbarMode = "minimal"

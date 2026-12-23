@@ -1,0 +1,14 @@
+.venv/
+.env*
+!.env.example
+*.db*
+__pycache__/
+.streamlit/*
+!.streamlit/config.toml
+*.log
+*.zip
+.uv-cache/
+
+.ui-review/
+DigiBee_Review_Package/
+.apify-private.json
