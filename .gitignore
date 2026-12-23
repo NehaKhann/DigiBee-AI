@@ -6,7 +6,8 @@ __pycache__/
 .streamlit/*
 !.streamlit/config.toml
 *.log
-*.zip
+DigiBee_Review_Package.zip
+next_release/*.zip
 .uv-cache/
 
 .ui-review/

@@ -1,4 +1,71 @@
-﻿# DigiBee AI · local prospect research
+# DigiBee AI
+
+**A local business prospect research and outreach-preparation workspace built with Streamlit.**
+
+## About
+
+DigiBee AI helps a small team research public business listings, inspect publicly accessible websites, assess lead evidence, prepare review-ready email and WhatsApp drafts, and export campaign results. It is designed as a local proof of concept: campaign data stays in a SQLite database on the user's computer, and no prospect messages are sent automatically.
+
+The application combines location-aware discovery, public listing sources, website auditing, B2B qualification, optional free-tier AI integrations, and downloadable reports. Every public contact or verified observation is retained with source context, and AI drafts are clearly marked for manual review.
+
+### Key features
+
+- Campaign-based prospect discovery for configurable locations and industries
+- Wikivoyage, OpenStreetMap, Photon, manual, and optional Apify discovery sources
+- Public website checks for relevant HTML and commercial evidence
+- Fit, need, contact, and technical-signal scoring
+- Evidence-based qualification with weak-evidence safeguards
+- Optional Gemini draft preparation for email and WhatsApp
+- Review-ready HTML, PDF, CSV, and Excel exports
+- Company profiles, branding, services, qualification criteria, and campaign snapshots
+- Local SQLite storage and verified test-data backups
+- Offline review builds and n8n workflow-preview support
+
+### Safety and privacy
+
+- No outbound email or WhatsApp sending
+- No inferred marketing consent or account activity
+- Public contacts are retained as publicly sourced, not confirmed deliverable
+- Provider credentials are kept in an ignored local `.env`
+- Local databases and exports may contain unencrypted public or internal data
+- External AI and research providers are optional and disabled unless configured
+- Manual verification remains required for identity, claims, contacts, and outreach
+
+> DigiBee AI is a research tool, not an automated sales or messaging system.
+
+## Maintainer
+
+Maintained by [Neha Khann](https://github.com/NehaKhann).
+
+## Technology
+
+- Python 3.12
+- Streamlit
+- SQLite
+- Requests and Beautiful Soup
+- ReportLab and PyPDFium2
+- OpenPyXL
+- Optional Gemini, Apify, and Firecrawl integrations
+
+## Project structure
+
+- `app.py` — Streamlit UI and page routing
+- `campaign.py` — campaign orchestration
+- `discovery.py` / `voyage.py` — public listing discovery
+- `research.py` — deduplication and lead qualification
+- `pipeline.py` — website research and provider augmentation
+- `drafts.py` — guarded AI draft generation
+- `storage.py` — SQLite persistence
+- `next_release/` — isolated review and release-preview build
+- `workflows/` — n8n workflow preview definitions
+
+## Testing
+
+Run the main unittest and Streamlit AppTest suite:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -v
+```
 
 ## Start on this PC
 
