@@ -348,24 +348,31 @@ def campaigns():
         s.history=s.last_history
     with st.expander(f"Compare campaigns · {len(ids)}",key="campaign_compare"):
         business_tables.campaigns(db,list(runs.values()),"campaign-history")
-    rid=st.selectbox("Campaign history",ids,index=0,
+    select_col,delete_col=st.columns([4,1],vertical_alignment="bottom")
+    rid=select_col.selectbox("Campaign history",ids,index=0,
                      format_func=label,key="history",persist_state="session")
+    delete_col.button("Delete campaign",icon=":material/delete:",type="secondary",
+                      key=f"delete_open_{rid}",on_click=lambda: s.update(delete_campaign_arm=rid))
     if rid not in runs:
         return st.info("Select a campaign to review its results.")
     s.last_history=rid
     r=runs[rid]
     c=r["config"]
     st.caption(f"{c['company']} · {c['service']} · {c.get('channel','Email')} · {c['provider']} · {activity.local_time(r)}")
-    with st.expander("Delete campaign",key=f"delete_campaign_{rid}"):
-        st.warning("This permanently removes this campaign, its leads, drafts, research history and local workflow records. A private backup is created first.")
-        if st.checkbox("I understand this campaign will be deleted",key=f"delete_arm_{rid}"):
-            phrase=st.text_input("Type DELETE CAMPAIGN "+str(rid),key=f"delete_phrase_{rid}")
-            if st.button("Delete campaign",disabled=phrase!="DELETE CAMPAIGN "+str(rid),type="primary",key=f"delete_submit_{rid}"):
+    if s.get("delete_campaign_arm")==rid:
+        with st.container(border=True):
+            st.error(f"Delete campaign #{rid}? This cannot be undone.")
+            st.caption("A private backup is created before campaign, leads, drafts and workflow records are removed.")
+            phrase=st.text_input("Type DELETE CAMPAIGN "+str(rid),key=f"delete_phrase_visible_{rid}")
+            cancel,confirm=st.columns(2)
+            if cancel.button("Cancel delete",key=f"delete_cancel_{rid}"):
+                s.pop("delete_campaign_arm",None)
+                st.rerun()
+            if confirm.button("Confirm delete",disabled=phrase!="DELETE CAMPAIGN "+str(rid),
+                              type="primary",key=f"delete_confirm_{rid}"):
                 try:
                     path=maintenance.delete_campaign(db,rid,phrase)
-                    s.pop("history",None)
-                    s.pop("last_history",None)
-                    s.pop("selection",None)
+                    s.pop("delete_campaign_arm",None)
                     s.delete_done=path.name
                     st.rerun()
                 except (ValueError,sqlite3.Error,OSError):
