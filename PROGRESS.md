@@ -220,6 +220,16 @@ Remaining work is recorded in `CONTINUATION.md`. QA URL: http://127.0.0.1:8505. 
 - Live and QA applications were restarted and both return HTTP 200.
 - Live and QA browser smoke checks remain healthy.
 
+## 24 December 2026 — Live website review and final mobile fixes
+
+- Reviewed every live navigation page at a 390px viewport and 1440px dashboard width.
+- Confirmed no document-level horizontal overflow or Streamlit exceptions on any page.
+- Corrected mobile Settings tabs so labels wrap into a two-column layout instead of extending off-screen.
+- Corrected secondary dashboard metric grids to use two columns on phone widths.
+- Added a mobile stylesheet regression assertion.
+- Final live suite passed 74/74 tests.
+- Final QA suite passed 109/109 tests.
+
 ## 24 December 2026 — Mobile live layout
 
 - Added 768px and 420px responsive breakpoints for the live application.

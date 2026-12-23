@@ -139,6 +139,11 @@ button[kind] {font-weight:600;border-radius:11px}
    grid-template-columns:repeat(2,minmax(0,1fr))!important;
    gap:8px!important;
  }
+ [data-testid="stMain"] [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) {
+   display:grid!important;
+   grid-template-columns:repeat(2,minmax(0,1fr))!important;
+   gap:8px!important;
+ }
  [data-testid="stMain"] [data-testid="stHorizontalBlock"] {
    min-width:0;
  }
@@ -149,15 +154,21 @@ button[kind] {font-weight:600;border-radius:11px}
  }
  [data-testid="stTabs"] [role="tablist"] {
    width:100%;
-   overflow-x:auto;
-   overflow-y:hidden;
-   scrollbar-width:thin;
+  display:flex!important;
+  flex-wrap:wrap!important;
+  overflow:hidden!important;
+  gap:4px;
+  justify-content:flex-start!important;
  }
  [data-testid="stTabs"] [role="tab"] {
-   flex:1 0 auto;
+  flex:1 1 calc(50% - 4px)!important;
    min-height:44px;
+  min-width:0!important;
+  max-width:calc(50% - 2px);
    white-space:normal;
    padding:.55rem .65rem;
+  text-align:center;
+  border-radius:8px 8px 0 0;
  }
  [data-testid="stTextInput"] input,
  [data-testid="stTextArea"] textarea,

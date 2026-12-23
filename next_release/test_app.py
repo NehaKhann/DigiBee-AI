@@ -22,6 +22,7 @@ class Tests(unittest.TestCase):
         self.assertIn("grid-template-columns:repeat(2,minmax(0,1fr))",css)
         self.assertIn("font-size:16px",css)
         self.assertIn("overflow-x:auto",css)
+        self.assertIn("justify-content:flex-start",css)
 
     def test_explicit_contacts(self):
         page = BeautifulSoup('<a href="tel:+123456789"></a><a href="https://wa.me.invalid/123456789"></a>',"html.parser")
